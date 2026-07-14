@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deckora V4 Clickable History Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;font-family:Poppins,sans-serif}
+:root{--blue:#246bff;--cyan:#48dcff;--purple:#8b5cf6;--pink:#ec5cff;--dark:#07111f;--muted:#6b7280}
+body{min-height:100vh;background:radial-gradient(circle at 15% 10%,rgba(72,220,255,.25),transparent 28%),radial-gradient(circle at 85% 20%,rgba(139,92,246,.24),transparent 28%),linear-gradient(135deg,#07111f,#112a5b,#07111f);display:flex;align-items:center;justify-content:center;color:#111827;overflow:hidden}
+.stage{display:flex;gap:34px;align-items:center}.note{width:330px;color:white}.note h1{font-size:48px;line-height:1.05;margin-bottom:18px}.note span{color:var(--cyan)}.note p{color:#dbeafe;line-height:1.7}
+.phone{width:395px;height:825px;background:white;border-radius:48px;overflow:hidden;position:relative;box-shadow:0 45px 120px rgba(0,0,0,.45);border:10px solid rgba(255,255,255,.12)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:29px;background:#07111f;border-radius:0 0 18px 18px;z-index:100}
+.screen{position:absolute;inset:0;padding:40px 23px 92px;overflow-y:auto;background:linear-gradient(180deg,#f8fbff,#edf4ff);transform:translateX(100%);transition:.35s ease}.screen.active{transform:translateX(0)}.screen::-webkit-scrollbar{display:none}
+.logo{display:flex;align-items:center;gap:11px}.logoD{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple),var(--pink));clip-path:polygon(7% 0,68% 0,96% 28%,96% 68%,68% 100%,7% 100%,36% 65%,53% 65%,66% 50%,53% 35%,36% 35%)}.logo h2{font-size:24px}.logo span{color:var(--blue)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#ffd166,#f59e0b);cursor:pointer}
+h1.title{font-size:31px;line-height:1.15;margin:12px 0 8px;color:#101828}.desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+.btn{width:100%;padding:13px 14px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;font-weight:900;margin-top:12px;box-shadow:0 14px 30px rgba(36,107,255,.24);cursor:pointer}.btn.secondary{background:white;color:var(--blue);border:2px solid #dbeafe;box-shadow:none}.btn.paypal{background:#003087}.btn.dark{background:#07111f}.btn.danger{background:#ef4444}.btn.small{width:auto;padding:8px 10px;margin:6px 4px 0 0;font-size:11px;border-radius:12px}
+.card{background:white;border-radius:26px;padding:19px;margin-top:15px;box-shadow:0 14px 32px rgba(36,107,255,.08)}
+.hero{background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:29px;padding:23px;color:white;box-shadow:0 18px 40px rgba(36,107,255,.25);position:relative;overflow:hidden}.hero h3{font-size:25px;color:white;line-height:1.2}.hero p{font-size:13px;color:#eef6ff;line-height:1.6;margin-top:9px}.hero:after{content:"";position:absolute;right:-55px;bottom:-55px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16)}
+label{display:block;font-size:13px;font-weight:800;color:#344054;margin:13px 0 7px}input,textarea,select{width:100%;border:2px solid #e4ecfb;border-radius:15px;padding:12px 13px;font-size:13px;outline:none;background:#f9fbff}textarea{min-height:74px;resize:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:white;border-radius:22px;padding:16px;box-shadow:0 10px 25px rgba(36,107,255,.08)}.stat b{font-size:23px;color:var(--blue)}.stat span{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+.template{min-height:170px;border-radius:23px;padding:15px;color:white;cursor:pointer;box-shadow:0 14px 30px rgba(0,0,0,.12);position:relative;overflow:hidden}.template h4{font-size:19px;color:white;position:relative;z-index:2}.template p{font-size:11.5px;margin-top:7px;color:white;line-height:1.4;position:relative;z-index:2}.template:after{content:"";position:absolute;right:-28px;bottom:-35px;width:105px;height:105px;border-radius:50%;background:rgba(255,255,255,.18)}
+.academic{background:linear-gradient(135deg,#246bff,#48dcff)}.startup{background:linear-gradient(135deg,#7c3aed,#ec5cff)}.business{background:linear-gradient(135deg,#111827,#f59e0b)}.creative{background:linear-gradient(135deg,#059669,#34d399)}.research{background:linear-gradient(135deg,#0f172a,#06b6d4)}.premium{background:linear-gradient(135deg,#7c2d12,#f97316)}
+.priceTag{display:inline-block;margin-top:12px;background:rgba(255,255,255,.22);padding:7px 10px;border-radius:99px;font-size:12px;font-weight:900;position:relative;z-index:2}
+.price{font-size:28px;font-weight:900;color:var(--blue)}
+.history-item{background:#f3f7ff;border-radius:20px;padding:13px;margin-top:12px;border:1px solid #e0eaff}.history-head{display:flex;gap:12px;align-items:center}.thumb{width:55px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--purple))}.history-item b{font-size:13px}.history-item small{color:var(--muted);font-size:11px}
+.actions{display:flex;flex-wrap:wrap;margin-top:8px}
+.slideCanvas{min-height:430px;border-radius:28px;background:linear-gradient(135deg,var(--blue),var(--purple));padding:24px;color:white;box-shadow:0 18px 40px rgba(36,107,255,.22);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}.slideCanvas:after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.16)}
+.slideCanvas h2{color:white;font-size:31px;line-height:1.15;margin:12px 0;position:relative;z-index:2}.slideCanvas p,.slideCanvas li{font-size:14px;line-height:1.65;color:#eef6ff;position:relative;z-index:2}.slideCanvas ul{padding-left:20px;position:relative;z-index:2}
+.slideBadge{position:absolute;top:18px;left:18px;padding:7px 11px;background:rgba(255,255,255,.20);border-radius:99px;font-size:11px;font-weight:900;z-index:3}
+.slideNav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px}.slideNav .count{text-align:center;color:var(--muted);font-weight:800;font-size:13px}
+.fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;border-radius:0!important;padding:70px!important;background:#061025!important}.fullscreen .slideCanvas{height:calc(100vh - 180px);max-width:1100px;margin:auto;border-radius:35px}.fullscreen .slideCanvas h2{font-size:52px}.fullscreen .slideCanvas p,.fullscreen .slideCanvas li{font-size:24px}.exitPresent{display:none;position:fixed;top:20px;right:20px;z-index:10000;width:auto;padding:12px 18px}.fullscreen .exitPresent{display:block}
+.bottom{position:absolute;left:50%;bottom:15px;transform:translateX(-50%);width:88%;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-radius:28px;padding:12px;display:flex;justify-content:space-around;box-shadow:0 16px 34px rgba(0,0,0,.12);z-index:200}.nav{text-align:center;font-size:10.5px;color:#98a2b3;font-weight:800;cursor:pointer}.nav.active{color:var(--blue)}.nav div{font-size:20px;margin-bottom:2px}
+.toast{position:absolute;top:72px;left:50%;transform:translateX(-50%) translateY(-18px);width:84%;padding:13px;background:#07111f;color:white;border-radius:17px;text-align:center;font-size:12.5px;font-weight:800;opacity:0;transition:.3s;z-index:300}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:850px){.stage{display:block}.note{display:none}.phone{width:100vw;height:100vh;border-radius:0;border:0}.notch{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="note"><h1>Deck<span>ora</span><br>Prototype V4</h1><p>Clickable history: View, Present Again, Edit, Delete. Template payment and slide generation still included.</p></div>
+<div class="phone" id="phone">
+<div class="notch"></div><div class="toast" id="toast">Saved</div>
+
+<section class="screen active" id="login">
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:center">
+    <div class="logo"><div class="logoD"></div><h2>Deck<span>ora</span></h2></div>
+    <h1 class="title">Welcome to Deckora</h1>
+    <p class="desc">Login to generate, review, present and manage your AI slide projects.</p>
+    <div class="card"><label>Email</label><input id="email" value="student@uitm.edu.my"><label>Password</label><input type="password" value="123456"><button class="btn" onclick="login()">Login</button><button class="btn secondary" onclick="login()">Continue Demo</button></div>
+  </div>
+</section>
+
+<section class="screen" id="home">
+  <div class="top"><div class="logo"><div class="logoD"></div><h2>Deck<span>ora</span></h2></div><div class="avatar" onclick="go('profile')"></div></div>
+  <div class="hero"><h3>Create and present slides instantly.</h3><p>Select template, pay mock PayPal, generate 7 free slides, review and present directly.</p><button class="btn secondary" style="position:relative;z-index:2" onclick="go('templates')">+ Create New Deck</button></div>
+  <div class="grid2" style="margin-top:16px"><div class="stat"><b id="projectCount">0</b><span>Projects Created</span></div><div class="stat"><b>Free</b><span>Current Plan</span></div><div class="stat"><b id="remain">5</b><span>Free Projects Left</span></div><div class="stat"><b id="presents">0</b><span>Total Presents</span></div></div>
+  <div class="card"><b>Recent Projects</b><div id="recentHome"></div><button class="btn secondary" onclick="go('history')">Open History</button></div>
+</section>
+
+<section class="screen" id="templates">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('home')">←</button><h2>Choose Template</h2><div></div></div>
+  <p class="desc">Select a template. Prototype will simulate PayPal payment before generating slides.</p>
+  <div class="grid2" style="margin-top:16px">
+    <div class="template academic" onclick="selectTemplate('Academic Pitch','RM2')"><h4>Academic Pitch</h4><p>Assignment, research and FYP.</p><span class="priceTag">RM2</span></div>
+    <div class="template startup" onclick="selectTemplate('Startup Deck','RM3')"><h4>Startup Deck</h4><p>Innovation and pitch deck.</p><span class="priceTag">RM3</span></div>
+    <div class="template business" onclick="selectTemplate('Business Proposal','RM4')"><h4>Business Proposal</h4><p>Corporate proposal.</p><span class="priceTag">RM4</span></div>
+    <div class="template creative" onclick="selectTemplate('Creative Portfolio','RM5')"><h4>Creative Portfolio</h4><p>Design showcase.</p><span class="priceTag">RM5</span></div>
+    <div class="template research" onclick="selectTemplate('Research Conference','RM9')"><h4>Research Conference</h4><p>Formal seminar deck.</p><span class="priceTag">RM9</span></div>
+    <div class="template premium" onclick="selectTemplate('Premium Future Tech','RM9')"><h4>Premium Future Tech</h4><p>Glass AI theme.</p><span class="priceTag">RM9</span></div>
+  </div>
+</section>
+
+<section class="screen" id="templatePayment">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('templates')">←</button><h2>Template Payment</h2><div></div></div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:42px">🎨</div><h1 class="title" style="font-size:26px" id="selectedTemplateName">Academic Pitch</h1><p class="desc">Pay once to use this template for your generated slide project.</p><div class="price" id="selectedTemplatePrice">RM2</div>
+    <button class="btn paypal" onclick="go('paypalTemplate')">Pay with PayPal</button><button class="btn secondary" onclick="skipTemplatePayment()">Use Free Demo Mode</button>
+  </div>
+</section>
+
+<section class="screen" id="paypalTemplate">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('templatePayment')">←</button><h2>PayPal</h2><div></div></div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:44px">💳</div><h1 class="title" style="font-size:27px">Mock PayPal Checkout</h1><p class="desc">Prototype only. No real payment will be processed.</p>
+    <div class="card" style="background:#f3f7ff;text-align:left"><b>Template</b><p id="payTemplate" class="desc">Academic Pitch</p><b>Amount</b><p id="payTemplateAmount" class="desc">RM2</p></div>
+    <button class="btn paypal" onclick="completeTemplatePayment()">Confirm PayPal Payment</button>
+  </div>
+</section>
+
+<section class="screen" id="editor">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('templates')">←</button><h2>Content Form</h2><div></div></div>
+  <div class="card">
+    <label>Selected Template</label><input id="template" value="Academic Pitch">
+    <label>Project Title</label><input id="title" value="Deckora AI Slide Generator">
+    <label>Presenter Name</label><input id="presenter" value="Asniza Binti Mohd Amri">
+    <label>Slide Quantity</label><select id="slides"><option value="4">4 Slides Demo</option><option value="7" selected>7 Slides Freemode</option></select>
+    <label>Problem Statement</label><textarea id="problem">Students and presenters spend too much time designing slides manually, while existing tools still require layout arrangement and design skills.</textarea>
+    <label>Objectives</label><textarea id="objectives">To generate slides automatically, save preparation time, improve presentation quality and support users with smart templates.</textarea>
+    <label>Solution</label><textarea id="solution">Deckora allows users to fill in a simple form, choose a template and generate structured presentation slides instantly.</textarea>
+    <button class="btn" onclick="generateSlides()">Generate Slides</button>
+  </div>
+</section>
+
+<section class="screen" id="review">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('editor')">←</button><h2 id="reviewTitle">Review Slides</h2><div></div></div>
+  <div class="slideCanvas" id="slideCanvas"></div>
+  <div class="slideNav"><button class="btn secondary" onclick="prevGenerated()">← Previous</button><div class="count" id="slideCount">1 / 7</div><button class="btn secondary" onclick="nextGenerated()">Next →</button></div>
+  <button class="btn" onclick="presentSlides()">Present Slides</button><button class="btn secondary" onclick="saveProject()">Save to History</button>
+</section>
+
+<section class="screen" id="profile">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('home')">←</button><h2>Profile</h2><div></div></div>
+  <div class="card" style="text-align:center"><div class="avatar" style="margin:auto;width:78px;height:78px"></div><h1 class="title" style="font-size:25px" id="userEmail">student@uitm.edu.my</h1><p class="desc">Deckora user account</p></div>
+  <div class="card"><b>Current Access</b><p class="desc">Freemode: up to 7 free slides. Paid templates available RM2 to RM9.</p><button class="btn" onclick="go('templates')">Buy More Templates</button></div>
+  <div class="card"><b>Quick Access</b><button class="btn secondary" onclick="go('history')">View Slide History</button><button class="btn danger" onclick="resetData()">Reset Local Storage</button></div>
+</section>
+
+<section class="screen" id="history">
+  <div class="top"><button class="btn secondary" style="width:auto;margin:0" onclick="go('home')">←</button><h2>Clickable History</h2><div></div></div>
+  <p class="desc">Click any project to view, present again, edit or delete.</p><div id="historyList"></div>
+</section>
+
+<div class="bottom" id="bottom"><div class="nav active" onclick="go('home')"><div>🏠</div>Home</div><div class="nav" onclick="go('templates')"><div>🎨</div>Templates</div><div class="nav" onclick="go('history')"><div>📁</div>History</div><div class="nav" onclick="go('profile')"><div>👤</div>Profile</div></div>
+<button class="btn danger exitPresent" onclick="exitPresent()">Exit Presentation</button>
+</div></div>
+
+<script>
+let selectedTemplate={name:'Academic Pitch',price:'RM2',paid:false};
+let generatedSlides=[];let currentSlide=0;let activeProjectIndex=null;
+
+function getData(){return JSON.parse(localStorage.getItem('deckoraV4')||'{"projects":[],"presents":0,"templates":[]}');}
+function setData(d){localStorage.setItem('deckoraV4',JSON.stringify(d));renderStats();}
+function login(){localStorage.setItem('deckoraUser',email.value);userEmail.innerText=email.value;seedDemo();go('home');showToast('Login successful');}
+function seedDemo(){let d=getData();if(d.projects.length===0){d.projects.push(makeProject('Smart Study App','Academic Pitch',4));d.projects.push(makeProject('Business Pitch Deck','Startup Deck',7));setData(d);}}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');bottom.style.display=(id==='login')?'none':'flex';document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));if(id==='home')document.querySelectorAll('.nav')[0].classList.add('active');if(['templates','templatePayment','paypalTemplate','editor','review'].includes(id))document.querySelectorAll('.nav')[1].classList.add('active');if(id==='history')document.querySelectorAll('.nav')[2].classList.add('active');if(id==='profile')document.querySelectorAll('.nav')[3].classList.add('active');renderStats();renderHistory();}
+function showToast(msg){toast.innerText=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1700);}
+function selectTemplate(name,price){selectedTemplate={name,price,paid:false};selectedTemplateName.innerText=name;selectedTemplatePrice.innerText=price;payTemplate.innerText=name;payTemplateAmount.innerText=price;go('templatePayment');}
+function completeTemplatePayment(){selectedTemplate.paid=true;const d=getData();d.templates.unshift({name:selectedTemplate.name,price:selectedTemplate.price,date:new Date().toLocaleString()});setData(d);template.value=selectedTemplate.name;showToast('Template payment successful');go('editor');}
+function skipTemplatePayment(){template.value=selectedTemplate.name;showToast('Free demo mode activated');go('editor');}
+function makeSlides(t, pr, prob, obj, sol, qty, temp){
+ const base=[
+  {type:'Title Slide',title:t,body:'Presented by: '+pr+'<br><br>Template: '+temp},
+  {type:'Introduction',title:'Introduction',body:'Deckora is an AI-powered mobile application that helps users create professional slide presentations quickly through guided input forms and smart templates.'},
+  {type:'Problem Statement',title:'Problem Statement',body:'<ul><li>'+prob+'</li><li>Manual slide creation requires time, design skills and layout planning.</li><li>Users need a faster and simpler solution.</li></ul>'},
+  {type:'Objectives',title:'Objectives',body:'<ul><li>'+obj+'</li><li>To simplify presentation creation for students and professionals.</li></ul>'},
+  {type:'Solution',title:'Our Solution',body:sol+'<br><br>Users only fill in content and Deckora arranges the slides automatically.'},
+  {type:'Features',title:'Main Features',body:'<ul><li>Paid template options from RM2 to RM9.</li><li>Mock PayPal payment.</li><li>AI-generated slide preview.</li><li>Presentation mode and clickable history.</li></ul>'},
+  {type:'Conclusion',title:'Conclusion',body:'Deckora helps users create smarter, faster and more professional presentations with less manual effort.'}
+ ];
+ return base.slice(0,qty);
+}
+function makeProject(t,temp,qty){
+ return {title:t,template:temp,slidesQty:qty,date:new Date().toLocaleString(),slides:makeSlides(t,'Asniza Binti Mohd Amri','Users spend too much time designing slides manually.','Generate slides automatically and save time.','Deckora generates structured slides through guided input.',qty,temp)};
+}
+function generateSlides(){
+ const qty=parseInt(slides.value);
+ generatedSlides=makeSlides(title.value,presenter.value,problem.value,objectives.value,solution.value,qty,template.value);
+ currentSlide=0;activeProjectIndex=null;reviewTitle.innerText='Review Slides';renderGenerated();go('review');showToast(qty+' slides generated');
+}
+function renderGenerated(){const s=generatedSlides[currentSlide]||{title:'No Slide',body:'Generate slides first.'};slideCanvas.innerHTML='<div class="slideBadge">'+s.type+'</div><h2>'+s.title+'</h2><p>'+s.body+'</p>';slideCount.innerText=(currentSlide+1)+' / '+generatedSlides.length;}
+function nextGenerated(){if(generatedSlides.length){currentSlide=(currentSlide+1)%generatedSlides.length;renderGenerated();}}
+function prevGenerated(){if(generatedSlides.length){currentSlide=(currentSlide-1+generatedSlides.length)%generatedSlides.length;renderGenerated();}}
+function presentSlides(){phone.classList.add('fullscreen');const d=getData();d.presents++;setData(d);showToast('Presentation mode started');}
+function exitPresent(){phone.classList.remove('fullscreen');}
+document.addEventListener('keydown',e=>{if(phone.classList.contains('fullscreen')){if(e.key==='ArrowRight')nextGenerated();if(e.key==='ArrowLeft')prevGenerated();if(e.key==='Escape')exitPresent();}});
+function saveProject(){
+ const d=getData();const proj={title:title.value,template:template.value,slidesQty:generatedSlides.length,date:new Date().toLocaleString(),slides:generatedSlides};
+ if(activeProjectIndex!==null){d.projects[activeProjectIndex]=proj;showToast('Project updated');}else{d.projects.unshift(proj);showToast('Saved to history');}
+ setData(d);go('history');
+}
+function viewProject(i){const d=getData();activeProjectIndex=i;generatedSlides=d.projects[i].slides;currentSlide=0;reviewTitle.innerText='Viewing: '+d.projects[i].title;renderGenerated();go('review');}
+function presentProject(i){viewProject(i);setTimeout(()=>presentSlides(),250);}
+function editProject(i){const d=getData();const p=d.projects[i];activeProjectIndex=i;title.value=p.title;template.value=p.template;slides.value=p.slidesQty<=4?'4':'7';problem.value='Users spend too much time designing slides manually.';objectives.value='Generate slides automatically and save time.';solution.value='Deckora generates structured slides through guided input.';go('editor');showToast('Project loaded for editing');}
+function deleteProject(i){const d=getData();d.projects.splice(i,1);setData(d);renderHistory();showToast('Project deleted');}
+function renderStats(){const d=getData();projectCount.innerText=d.projects.length;remain.innerText=Math.max(0,5-d.projects.length);presents.innerText=d.presents;recentHome.innerHTML=d.projects.slice(0,2).map((p,i)=>'<div class="history-item"><div class="history-head"><div class="thumb"></div><div><b>'+p.title+'</b><br><small>'+p.template+' • '+p.slidesQty+' slides</small></div></div><div class="actions"><button class="btn small secondary" onclick="viewProject('+i+')">View</button><button class="btn small" onclick="presentProject('+i+')">Present</button></div></div>').join('') || '<p class="desc">No project yet.</p>';}
+function renderHistory(){const d=getData();historyList.innerHTML=d.projects.map((p,i)=>'<div class="history-item"><div class="history-head"><div class="thumb"></div><div><b>'+(i+1)+'. '+p.title+'</b><br><small>'+p.template+' • '+p.slidesQty+' slides • '+p.date+'</small></div></div><div class="actions"><button class="btn small secondary" onclick="viewProject('+i+')">👁 View</button><button class="btn small" onclick="presentProject('+i+')">▶ Present</button><button class="btn small dark" onclick="editProject('+i+')">✏ Edit</button><button class="btn small danger" onclick="deleteProject('+i+')">🗑 Delete</button></div></div>').join('') || '<div class="card"><p class="desc">No history found. Generate and save a slide project first.</p></div>';}
+function resetData(){localStorage.removeItem('deckoraV4');renderStats();renderHistory();showToast('Local storage reset');}
+renderStats();go('login');
+</script>
+</body>
+</html>
